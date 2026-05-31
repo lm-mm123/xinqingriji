@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>💕 心情日记 - 记录每一天</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff6b6b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="心情日记">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="description" content="一款温馨的心情日记应用，随时随地记录你的每一天">
+
+    <link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=3">
+    <style>
+        .welcome-screen { background: #ffffff !important; }
+        .btn-welcome { background: linear-gradient(135deg, #4a90d9, #74b9ff) !important; box-shadow: 0 4px 16px rgba(74,144,217,0.3) !important; }
+        .btn-welcome:hover { box-shadow: 0 6px 24px rgba(74,144,217,0.4) !important; }
+    </style>
+</head>
+<body>
+
+<!-- 欢迎页 -->
+<div id="welcomeScreen" class="welcome-screen">
+    <div class="welcome-content">
+        <img src="d4f8f8a2675a63dc41d26a83d18b80a4.jpg" alt="生活日记" class="welcome-cover-img" onerror="this.style.display='none'">
+        <button id="enterBtn" class="btn btn-welcome">✨ 进入日记本</button>
+    </div>
+</div>
+
+<!-- 隐私锁屏 -->
+<div id="lockScreen" class="lock-screen hidden">
+    <div class="lock-bg">
+        <img src="8d90a64063b400669bf9734217c11e6b.jpg" alt="欢迎光临" class="lock-bg-img">
+    </div>
+    <div class="lock-card">
+        <div class="lock-icon">🔒</div>
+        <h2>请输入密码</h2>
+        <input type="password" id="lockPassword" placeholder="输入密码解锁" maxlength="6">
+        <div class="lock-dots">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+        <p class="lock-hint">默认密码: 123456</p>
+        <button id="lockSubmit" class="btn btn-primary">解锁</button>
+        <p id="lockError" class="lock-error"></p>
+    </div>
+</div>
+
+<!-- 拍立得弹出 -->
+<div id="polaroidOverlay" class="polaroid-overlay">
+    <div class="polaroid-card" id="polaroidCard">
+        <div class="polaroid-photo">
+            <div class="polaroid-top-row">
+                <div class="polaroid-date" id="polaroidDate"></div>
+                <div class="polaroid-mood" id="polaroidMood"></div>
+            </div>
+            <div class="polaroid-title" id="polaroidTitle"></div>
+            <div class="polaroid-content" id="polaroidContent"></div>
+        </div>
+        <div class="polaroid-bottom">
+            <span>— 今日の记忆 —</span>
+            <button class="polaroid-save-btn" id="polaroidSaveBtn" title="保存照片">💾 保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 主应用 -->
+<div id="app" class="app hidden">
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>🌈 心情日记</h1>
+            <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        </div>
+        <div class="sidebar-profile" id="sidebarProfile">
+            <div class="sidebar-avatar" id="sidebarAvatar">
+                <img src="" alt="头像" id="sidebarAvatarImg">
+                <span class="sidebar-avatar-placeholder">😊</span>
+            </div>
+            <div class="sidebar-nickname" id="sidebarNickname">日记主人</div>
+        </div>
+        <!-- 日记本切换器 -->
+        <div class="notebook-switcher" id="notebookSwitcher"></div>
+        <nav class="sidebar-nav">
+            <div class="nav-item active" data-page="diary" role="button" tabindex="0">
+                <span class="nav-icon">📝</span> 写日记
+            </div>
+            <div class="nav-item" data-page="list" role="button" tabindex="0">
+                <span class="nav-icon">📋</span> 日记列表
+            </div>
+            <div class="nav-item" data-page="calendar" role="button" tabindex="0">
+                <span class="nav-icon">📅</span> 情绪日历
+            </div>
+            <div class="nav-item" data-page="stats" role="button" tabindex="0">
+                <span class="nav-icon">📊</span> 情绪分析
+            </div>
+            <div class="nav-item" data-page="heal" role="button" tabindex="0">
+                <span class="nav-icon">🌙</span> 治愈空间
+            </div>
+            <div class="nav-item" data-page="treehole" role="button" tabindex="0">
+                <span class="nav-icon">🕳️</span> 匿名树洞
+            </div>
+            <div class="nav-item" data-page="memory" role="button" tabindex="0">
+                <span class="nav-icon">🕰️</span> 那年今日
+            </div>
+            <div class="nav-item" data-page="achievements" role="button" tabindex="0">
+                <span class="nav-icon">🏆</span> 成就徽章
+            </div>
+            <div class="nav-item" data-page="settings" role="button" tabindex="0">
+                <span class="nav-icon">⚙️</span> 设置
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-current-nb" id="sidebarCurrentNb"></div>
+            <div class="streak-badge">
+                🔥 连续打卡 <span id="sidebarStreak">0</span> 天
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+
+        <!-- 写日记页 -->
+        <section id="page-diary" class="page active">
+            <h2>📝 今天想记录些什么？</h2>
+            <div class="mood-selector">
+                <label>今天的心情：</label>
+                <div class="mood-options">
+                    <button class="mood-btn" data-mood="happy" title="开心">😊<span class="mood-label">开心</span></button>
+                    <button class="mood-btn" data-mood="excited" title="兴奋">🤩<span class="mood-label">兴奋</span></button>
+                    <button class="mood-btn" data-mood="hopeful" title="期待">🌟<span class="mood-label">期待</span></button>
+                    <button class="mood-btn" data-mood="grateful" title="感恩">🙏<span class="mood-label">感恩</span></button>
+                    <button class="mood-btn" data-mood="moved" title="感动">🥲<span class="mood-label">感动</span></button>
+                    <button class="mood-btn" data-mood="calm" title="平静">😐<span class="mood-label">平静</span></button>
+                    <button class="mood-btn" data-mood="confused" title="困惑">🤔<span class="mood-label">困惑</span></button>
+                    <button class="mood-btn" data-mood="tired" title="疲惫">😴<span class="mood-label">疲惫</span></button>
+                    <button class="mood-btn" data-mood="bored" title="无聊">🥱<span class="mood-label">无聊</span></button>
+                    <button class="mood-btn" data-mood="anxious" title="焦虑">😰<span class="mood-label">焦虑</span></button>
+                    <button class="mood-btn" data-mood="sad" title="难过">😢<span class="mood-label">难过</span></button>
+                    <button class="mood-btn" data-mood="angry" title="生气">😡<span class="mood-label">生气</span></button>
+                </div>
+            </div>
+            <input type="text" id="diaryTitle" class="diary-title-input" placeholder="给今天的日记起个标题吧...">
+            <textarea id="diaryContent" class="diary-content-input" placeholder="今天发生了什么有趣的事呢？写下你的心情吧..."></textarea>
+            <div class="tag-input-area">
+                <label class="tag-input-label">🏷️ 标签：</label>
+                <div class="tag-input-wrapper">
+                    <div class="tag-list" id="diaryTagList"></div>
+                    <input type="text" id="tagInput" class="tag-input" placeholder="输入标签后按回车添加（如：工作、旅行）" maxlength="12">
+                </div>
+                <div class="tag-suggestions" id="tagSuggestions"></div>
+            </div>
+            <div class="diary-image-area">
+                <div class="diary-image-preview" id="diaryImagePreview"></div>
+                <div class="diary-upload-row">
+                    <label class="diary-image-upload">
+                        <input type="file" id="diaryImageInput" accept="image/*" multiple hidden>
+                        <span>📷 添加图片</span>
+                    </label>
+                    <button type="button" class="diary-ocr-btn" id="ocrBtn" title="拍照/上传手写日记，自动识别为文字">
+                        📝 手写识别
+                    </button>
+                </div>
+            </div>
+            <div class="diary-actions">
+                <span class="auto-save-hint" id="autoSaveHint">💾 已自动保存</span>
+                <button id="saveDiary" class="btn btn-primary">💾 保存日记</button>
+            </div>
+            <div id="diaryDate" class="diary-date"></div>
+
+            <!-- 陪伴玩偶 -->
+            <div class="companion-doll" id="companionDoll">
+                <div class="doll-bubble" id="dollBubble">🌿 点我试试~</div>
+                <div class="doll-avatar" id="dollAvatar">
+                    <img src="8af763975a956d2aebc9376cbc373571.jpg" alt="龙猫" class="doll-face-img" id="dollFaceImg">
+                </div>
+                <div class="doll-sparkles" id="dollSparkles"></div>
+                <div class="doll-name">龙猫</div>
+            </div>
+        </section>
+
+        <!-- 日记列表页 -->
+        <section id="page-list" class="page">
+            <h2>📋 我的日记 <span id="listNotebookLabel" class="nb-page-label"></span></h2>
+            <div class="list-toolbar">
+                <input type="text" id="diarySearch" placeholder="🔍 搜索日记...">
+                <select id="moodFilter">
+                    <option value="all">全部心情</option>
+                    <option value="happy">😊 开心</option>
+                    <option value="excited">🤩 兴奋</option>
+                    <option value="hopeful">🌟 期待</option>
+                    <option value="grateful">🙏 感恩</option>
+                    <option value="moved">🥲 感动</option>
+                    <option value="calm">😐 平静</option>
+                    <option value="confused">🤔 困惑</option>
+                    <option value="tired">😴 疲惫</option>
+                    <option value="bored">🥱 无聊</option>
+                    <option value="anxious">😰 焦虑</option>
+                    <option value="sad">😢 难过</option>
+                    <option value="angry">😡 生气</option>
+                </select>
+            </div>
+            <div class="tag-filter-bar" id="tagFilterBar"></div>
+            <div id="diaryList" class="diary-list"></div>
+            <div id="diaryEmpty" class="empty-state">
+                <div class="empty-icon">📖</div>
+                <p>还没有写过日记哦～</p>
+                <p>点击"写日记"开始记录吧！</p>
+            </div>
+        </section>
+
+        <!-- 情绪日历页 -->
+        <section id="page-calendar" class="page">
+            <h2>📅 情绪日历</h2>
+            <div class="calendar-header">
+                <button id="calPrevMonth" class="btn btn-small">◀</button>
+                <span id="calMonthLabel" class="cal-month-label"></span>
+                <button id="calNextMonth" class="btn btn-small">▶</button>
+            </div>
+            <div class="calendar-legend" id="calendarLegend"></div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+            <div id="calendarTooltip" class="calendar-tooltip"></div>
+        </section>
+
+        <!-- 情绪分析页 -->
+        <section id="page-stats" class="page">
+            <h2>📊 情绪分析 <span id="statsNotebookLabel" class="nb-page-label"></span></h2>
+            
+            <!-- 概览卡片 -->
+            <div class="stats-overview">
+                <div class="stat-card stat-card-small">
+                    <div class="stat-item">
+                        <span class="stat-value" id="statTotal">0</span>
+                        <span class="stat-label">总日记数</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-card-small">
+                    <div class="stat-item">
+                        <span class="stat-value" id="statThisMonth">0</span>
+                        <span class="stat-label">本月日记</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-card-small">
+                    <div class="stat-item">
+                        <span class="stat-value" id="statStreak">0</span>
+                        <span class="stat-label">连续打卡</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-card-small">
+                    <div class="stat-item">
+                        <span class="stat-value" id="statWords">0</span>
+                        <span class="stat-label">总字数</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>📈 情绪变化趋势</h3>
+                    <canvas id="moodChart" height="200"></canvas>
+                </div>
+                <div class="stat-card">
+                    <h3>🍩 情绪占比</h3>
+                    <canvas id="moodPie" height="200"></canvas>
+                </div>
+                <div class="stat-card">
+                    <h3>📊 每周写日记习惯</h3>
+                    <canvas id="weekChart" height="200"></canvas>
+                </div>
+                <div class="stat-card">
+                    <h3>🎯 情绪雷达</h3>
+                    <canvas id="radarChart" height="200"></canvas>
+                </div>
+                <div class="stat-card">
+                    <h3>🔥 心情热力图</h3>
+                    <div id="moodHeatmap" class="mood-heatmap"></div>
+                </div>
+                <div class="stat-card">
+                    <h3>📝 日记字数趋势</h3>
+                    <canvas id="wordChart" height="200"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 治愈空间页 -->
+        <section id="page-heal" class="page">
+            <h2>🌙 治愈空间</h2>
+
+            <!-- 每日语录 -->
+            <div class="heal-section heal-quote-section">
+                <h3>💬 每日一句</h3>
+                <div class="quote-card" id="quoteCard">
+                    <p class="quote-text" id="quoteText">加载中...</p>
+                    <button id="refreshQuote" class="btn btn-small">🔄 换一句</button>
+                </div>
+            </div>
+
+            <!-- Tab 切换栏 -->
+            <div class="heal-tabs" id="healTabs">
+                <button class="heal-tab-btn active" data-heal-tab="breath">
+                    <span class="heal-tab-icon">🧘</span>
+                    <span>呼吸练习</span>
+                </button>
+                <button class="heal-tab-btn" data-heal-tab="sound">
+                    <span class="heal-tab-icon">🎵</span>
+                    <span>白噪音</span>
+                </button>
+                <button class="heal-tab-btn" data-heal-tab="fruit">
+                    <span class="heal-tab-icon">🍉</span>
+                    <span>切水果</span>
+                </button>
+            </div>
+
+            <!-- Tab 面板容器 -->
+            <div class="heal-tab-panels">
+
+                <!-- 呼吸练习 -->
+                <div class="heal-tab-panel active" id="healPanel-breath">
+                    <div class="heal-section">
+                        <h3>🧘 呼吸练习</h3>
+                        <p class="heal-desc">跟随动画节奏，放松身心（4-7-8呼吸法）</p>
+                        <div class="breath-container">
+                            <div class="breath-circle" id="breathCircle">
+                                <span class="breath-text" id="breathText">准备</span>
+                            </div>
+                        </div>
+                        <div class="breath-controls">
+                            <button id="startBreath" class="btn btn-primary">▶ 开始练习</button>
+                            <button id="stopBreath" class="btn btn-secondary" disabled>⏹ 停止</button>
+                            <div class="breath-info">
+                                <span>吸气 4秒</span> → <span>屏息 7秒</span> → <span>呼气 8秒</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 白噪音 -->
+                <div class="heal-tab-panel" id="healPanel-sound">
+                    <div class="heal-section">
+                        <h3>🎵 白噪音</h3>
+                        <div class="sound-grid">
+                            <button class="sound-card" data-sound="rain">
+                                <span class="sound-icon">🌧️</span>
+                                <span class="sound-name">雨声</span>
+                            </button>
+                            <button class="sound-card" data-sound="ocean">
+                                <span class="sound-icon">🌊</span>
+                                <span class="sound-name">海浪</span>
+                            </button>
+                            <button class="sound-card" data-sound="forest">
+                                <span class="sound-icon">🌲</span>
+                                <span class="sound-name">森林</span>
+                            </button>
+                            <button class="sound-card" data-sound="fire">
+                                <span class="sound-icon">🔥</span>
+                                <span class="sound-name">篝火</span>
+                            </button>
+                        </div>
+                        <div class="sound-controls" id="soundControls" style="display:none;">
+                            <span class="now-playing" id="nowPlaying"></span>
+                            <input type="range" id="volumeSlider" min="0" max="100" value="50" class="volume-slider">
+                            <button id="stopSound" class="btn btn-small">⏹ 停止</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 切水果解压小游戏 -->
+                <div class="heal-tab-panel" id="healPanel-fruit">
+                    <div class="heal-section">
+                        <h3>🍉 切水果</h3>
+                        <p class="heal-desc">滑动鼠标切开飞起来的水果，一分钟内能得多少分？</p>
+                        <div class="fruit-stats">
+                            <span>得分：<strong id="fruitScore">0</strong></span>
+                            <span>⏱ 倒计时：<strong id="fruitTime">60</strong>s</span>
+                            <span>最高分：<strong id="fruitHigh">0</strong></span>
+                        </div>
+                        <canvas id="fruitCanvas" class="fruit-canvas"></canvas>
+                        <div class="fruit-controls">
+                            <button id="startFruit" class="btn btn-primary">▶ 开始游戏</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 匿名树洞页 -->
+        <section id="page-treehole" class="page">
+            <h2>🕳️ 匿名树洞</h2>
+            <p class="treehole-desc">在这里，你可以匿名倾诉，也可以聆听陌生人的心声</p>
+
+            <div class="treehole-tabs">
+                <button class="tab-btn active" data-tab="write">✍️ 写心事</button>
+                <button class="tab-btn" data-tab="drift">🍾 捞漂流瓶</button>
+                <button class="tab-btn" data-tab="mine">📦 我的心事</button>
+            </div>
+
+            <!-- 写心事 -->
+            <div id="tab-write" class="treehole-tab active">
+                <textarea id="treeholeContent" class="treehole-input" placeholder="在这里写下你想说的话，完全匿名..."></textarea>
+                <button id="sendTreehole" class="btn btn-primary">🕊️ 匿名投递</button>
+            </div>
+
+            <!-- 捞漂流瓶 -->
+            <div id="tab-drift" class="treehole-tab">
+                <div id="driftBottle" class="drift-bottle">
+                    <div class="bottle-icon">🍾</div>
+                    <p>点击瓶子捞取一个漂流瓶</p>
+                    <button id="fetchBottle" class="btn btn-primary">🫧 捞一个</button>
+                </div>
+                <div id="bottleContent" class="bottle-content" style="display:none;">
+                    <p class="bottle-text" id="bottleText"></p>
+                    <p class="bottle-time" id="bottleTime"></p>
+                    <div class="bottle-actions">
+                        <button id="replyBottle" class="btn btn-small">💌 暖心回复</button>
+                        <button id="throwBottle" class="btn btn-small">🌊 扔回海里</button>
+                    </div>
+                </div>
+                <div id="replyBox" class="reply-box" style="display:none;">
+                    <textarea id="replyContent" placeholder="给这位陌生人一句温暖的话..."></textarea>
+                    <button id="sendReply" class="btn btn-primary">💌 发送回复</button>
+                </div>
+            </div>
+
+            <!-- 我的心事 -->
+            <div id="tab-mine" class="treehole-tab">
+                <div id="myTreeholes" class="my-treeholes"></div>
+            </div>
+        </section>
+
+        <!-- 那年今日页 -->
+        <section id="page-memory" class="page">
+            <h2>🕰️ 那年今日</h2>
+            <p class="memory-desc">时光倒流，看看往年的今天你写下了什么...</p>
+            <div class="memory-year-tabs" id="memoryYearTabs"></div>
+            <div id="memoryList" class="memory-list"></div>
+            <div id="memoryEmpty" class="empty-state" style="display:none;">
+                <div class="empty-icon">📭</div>
+                <p>往年的今天还没有写过日记哦～</p>
+                <p>坚持记录，未来的你会感谢现在的自己！</p>
+            </div>
+        </section>
+
+        <!-- 成就页 -->
+        <section id="page-achievements" class="page">
+            <h2>🏆 成就徽章</h2>
+            <div id="achievementsGrid" class="achievements-grid"></div>
+        </section>
+
+        <!-- 设置页 -->
+        <section id="page-settings" class="page">
+            <h2>⚙️ 设置</h2>
+
+            <div class="settings-section">
+                <h3>👤 个人资料</h3>
+                <div class="profile-editor">
+                    <div class="profile-avatar-editor">
+                        <div class="avatar-preview" id="avatarPreview">
+                            <img src="" alt="头像预览" id="avatarPreviewImg">
+                            <span class="avatar-placeholder">😊</span>
+                        </div>
+                        <div class="avatar-actions">
+                            <label class="btn btn-small btn-secondary avatar-upload-btn">
+                                📷 上传头像
+                                <input type="file" id="avatarInput" accept="image/*" hidden>
+                            </label>
+                            <button id="resetAvatar" class="btn btn-small btn-secondary">🔄 重置头像</button>
+                        </div>
+                    </div>
+                    <div class="profile-nickname-editor">
+                        <label>昵称：</label>
+                        <input type="text" id="nicknameInput" class="settings-input" placeholder="给自己取个昵称吧~" maxlength="12">
+                        <button id="saveNickname" class="btn btn-small btn-primary">💾 保存</button>
+                    </div>
+                    <p class="profile-info-tip">💡 头像和昵称会显示在侧边栏中</p>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>🎨 主题切换</h3>
+                <div class="theme-options">
+                    <button class="theme-btn" data-theme="pink">
+                        <span class="theme-preview pink-preview"></span>
+                        浅粉
+                    </button>
+                    <button class="theme-btn" data-theme="lavender">
+                        <span class="theme-preview lavender-preview"></span>
+                        薰衣草
+                    </button>
+                    <button class="theme-btn active" data-theme="sky">
+                        <span class="theme-preview sky-preview"></span>
+                        天空蓝
+                    </button>
+                    <button class="theme-btn" data-theme="mint">
+                        <span class="theme-preview mint-preview"></span>
+                        薄荷绿
+                    </button>
+                    <button class="theme-btn" data-theme="warm">
+                        <span class="theme-preview warm-preview"></span>
+                        暖橘
+                    </button>
+                    <button class="theme-btn" data-theme="milktea">
+                        <span class="theme-preview milktea-preview"></span>
+                        奶茶
+                    </button>
+                    <button class="theme-btn" data-theme="morandi">
+                        <span class="theme-preview morandi-preview"></span>
+                        莫兰迪
+                    </button>
+                    <button class="theme-btn" data-theme="dark">
+                        <span class="theme-preview dark-preview"></span>
+                        深色
+                    </button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>🔤 字体大小</h3>
+                <input type="range" id="fontSizeSlider" min="14" max="22" value="16" class="font-size-slider">
+                <span id="fontSizeLabel">16px</span>
+            </div>
+
+            <div class="settings-section">
+                <h3>🔒 隐私锁</h3>
+                <label class="switch-label">
+                    <input type="checkbox" id="privacyLock" checked>
+                    <span class="switch"></span>
+                    开启密码锁
+                </label>
+                <div id="changePasswordBox" style="margin-top:10px;">
+                    <input type="password" id="newPassword" placeholder="设置新密码（6位数字）" maxlength="6" class="settings-input">
+                    <button id="changePasswordBtn" class="btn btn-small">修改密码</button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>📤 数据管理</h3>
+                <div class="settings-actions">
+                    <button id="exportPDF" class="btn btn-secondary">📄 导出本月日记PDF</button>
+                    <button id="exportData" class="btn btn-secondary">💾 备份数据(JSON)</button>
+                    <button id="importData" class="btn btn-secondary">📥 恢复数据</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none;">
+                    <button id="clearData" class="btn btn-danger">🗑️ 清空所有数据</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- 图片放大预览灯箱 -->
+<div id="imageLightbox" class="lightbox-overlay">
+    <span class="lightbox-close">&times;</span>
+    <img class="lightbox-img" src="" alt="预览图片">
+</div>
+
+<!-- OCR 手写识别弹窗 -->
+<div id="ocrModal" class="ocr-modal-overlay">
+    <div class="ocr-modal">
+        <div class="ocr-modal-header">
+            <h3>📝 手写识别</h3>
+            <button class="ocr-close" id="ocrClose">&times;</button>
+        </div>
+        <div class="ocr-modal-body">
+            <div class="ocr-upload-zone" id="ocrUploadZone">
+                <div class="ocr-upload-icon">📸</div>
+                <p>点击上传手写日记照片</p>
+                <p class="ocr-upload-hint">支持拍照、截图、扫描件</p>
+                <input type="file" id="ocrFileInput" accept="image/*" hidden>
+            </div>
+            <div class="ocr-preview" id="ocrPreview" style="display:none;">
+                <img id="ocrPreviewImg" src="" alt="预览">
+                <div class="ocr-preview-actions">
+                    <button class="btn btn-small" id="ocrReselect">📷 重新选择</button>
+                    <button class="btn btn-small btn-primary" id="ocrStart">🔍 开始识别</button>
+                </div>
+            </div>
+            <div class="ocr-progress" id="ocrProgress" style="display:none;">
+                <div class="ocr-progress-bar"><div class="ocr-progress-fill" id="ocrProgressFill"></div></div>
+                <p class="ocr-progress-text" id="ocrProgressText">正在初始化识别引擎...</p>
+            </div>
+            <div class="ocr-result" id="ocrResult" style="display:none;">
+                <label class="ocr-result-label">识别结果（可编辑）：</label>
+                <textarea id="ocrResultText" class="ocr-result-textarea" rows="8" placeholder="识别结果将显示在这里..."></textarea>
+                <div class="ocr-result-actions">
+                    <button class="btn btn-small" id="ocrRetry">🔄 重新识别</button>
+                    <button class="btn btn-small" id="ocrCopy">📋 复制</button>
+                    <button class="btn btn-primary" id="ocrInsert">✍️ 填入日记</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="app.js"></script>
+
+<!-- PWA Service Worker 注册 -->
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then((reg) => console.log('[PWA] Service Worker 已注册:', reg.scope))
+            .catch((err) => console.warn('[PWA] SW 注册失败:', err));
+    });
+}
+</script>
+</body>
+</html>
